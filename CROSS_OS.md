@@ -252,10 +252,22 @@ Failure modes worth knowing about:
   travel. That divisor is compiled into the driver, not configurable here; it
   is a one-line change in the `k04-polling` branch of the IQS5xx fork if you
   want it lighter.
-* **Mouse buttons**: the `pointing` layer was previously unreachable — no key
-  activated layer 5. Adjust → MOUSE (`&mo 5`) now brings it up, giving middle
-  and side buttons on the home-row fingers while held. The touchpad's own
-  taps/scroll work on every layer regardless.
+* **Game layer (5)**: replaces the old momentary pointing layer. Adjust →
+  GAME latches it sticky (`&tog 5`, LED magenta): WASD/SPACE/F7-F12 typed as
+  EN scancodes, H-J-K-L column silenced, no language keys reachable — the
+  layout is *fixed* while latched. Enter from the English base and WASD is
+  layout-immune immediately; entering while the host is Russian, tap the FIX
+  key (game layer, row 1 col 2) once — it moves base+host to English
+  together while the layer stays. Exit with the thumb key (`&tog 5`) — the
+  keyboard returns to normal typing (it does NOT restore the previous
+  Russian state; press A12 for that). The touchpad's own motion/taps/scroll
+  work on every layer regardless; only the MB1-3 bindings are gone.
+* **Adjust sticky (combo)**: pressing MO2+MO3 together (both thumb layer
+  keys) latches the Adjust layer — it now survives any release/re-press of
+  the individual MO keys (the old "&mo 4 from a held layer" bug: the layer
+  died when the other thumb released). The same chord again releases it.
+  The chord fires on matrix positions 41+44 within 120 ms, so it works
+  under any layer; single MO presses behave as always.
 
 ## The other RuEn keymaps in this folder
 

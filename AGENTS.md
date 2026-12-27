@@ -90,7 +90,8 @@ devicetree (`boards/shields/k04_mini/`) edits plus `build.yaml`.
 
 - **Layer numbers are positional**: 0 en, 1 ru, 2 nav, 3 sym (single
   EN-context symbol layer, the old 3/4 split is merged), 4 adj, 5
-  pointing. They are also baked into the LED colors in
+  game (sticky gaming layer; replaced the old pointing layer, entered via
+  Adjust GAME + a MO2+MO3 sticky-adj combo). They are also baked into the LED colors in
   `config/k04_mini.conf` (`RGBLED_WIDGET_LAYER_*` — base en/ru white,
   momentary layers distinct): renumbering a layer means fixing every
   `&mo`/`&lt`/`&to`/`layers = <N>` *and* the conf.

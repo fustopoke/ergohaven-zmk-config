@@ -281,7 +281,8 @@
     combos {
         compatible = "zmk,combos";
         combo_adj_lock {
-            label = "COMBO_ADJ_LOCK";
+            /* no `label` here: the zmk,combos child-binding does not
+             * declare it (CI DT error at 95d3f33) */
             key-positions = <41 44>;
             bindings = <&tog 4>;
             timeout-ms = <120>;

@@ -155,39 +155,37 @@ On macOS that means Ctrl+Shift+1/2 and `LS(LC(N1))/LS(LC(N2))` inside the
   spotted by typing one letter: it comes out `й` instead of `q` or
   vice versa.
 
-## Unicode input (the symbol layer)
+## Symbol layer (scancodes)
 
 The single **sym** layer (index 3) is entered by holding **T7** from either
-base and does NOT touch the OS layout. Every symbol is typed as a Unicode
-code point via the [`zmk-unicode`](https://github.com/urob/zmk-unicode)
-module (`&uc CP 0`, pinned in `config/west.yml`), so `@ { } [ ] ~ ^ & $`
-come out correctly whatever layout is active and with no layout switch.
+base and does NOT touch the OS layout. Every symbol is a plain scancode
+(`&kp`, with `LS(...)` for the Shift-paired glyph), so the layer types
+exactly what the English/US layout maps those keys to: `@ < = > \`` ^ " _ '
+`\ ( - ) + % [ ; ] ! # * : / | ~ & $`. They come out right **while the
+host layout is English** — which is the state parity puts you in anyway:
+from the ru base, flip with A12 (or the spacebar morph), type, flip back.
 
 * **Why not the old T7+C1/C12 switches:** those called `&layer_*`, which
   runs `&to` — and `&to` clears every momentary layer, so pressing a
   switch while *holding* T7 dropped the symbol layer out from under you.
-  Unicode sidesteps the whole problem: the symbol layer never needs the
-  host in a particular layout, so it never switches one.
-* **Host requirement — an input method that accepts Ctrl+Shift+U:**
-  * **GNOME** (Debian box): works out of the box (IBus is default); test
-    in Gedit/Text Editor.
-  * **KDE Plasma**: needs an IBus/Fcitx5 IME running. If a symbol types
-    nothing or literally `4 0 Space`, install/enable IBus (or set the
-    `linux-key`/mode) — see `urob/zmk-unicode` README. Fcitx5 users may
-    need the "Unicode input" addon or switch the default mode.
-  * **Windows / macOS**: change `default-mode` to `UC_MODE_WIN_COMPOSE`
-    (needs WinCompose) / `UC_MODE_MACOS` (add "Unicode Hex Input"), or
-    bind `&uc UC_SET_WIN_COMPOSE` / `&uc UC_SET_MACOS` on a layer to
-    switch on the fly.
-* **Quick self-test:** open any text field, press a sym-layer key. A
-  correct glyph → IME is ready. Nothing → IME not running (Linux) or
-  wrong mode. A literal digit sequence → the mode's trigger key doesn't
-  match this OS; pick another `&uc` mode.
-
-To fall back to layout-tied scancodes instead (host *must* be English,
-faster, no IME needed), replace the `&uc CP 0` entries with the original
-`&kp AT &kp LBRC …`. The trade-off is that they only type right while the
-host is in the English layout.
+  Scancodes sidestep it: the layer never needs a host change and never
+  runs `&to`.
+* **Why not Unicode (`&uc`) anymore:** the previous build (22eb9bd) typed
+  every symbol as a code point via [`zmk-unicode`](https://github.com/urob/zmk-unicode)
+  (`&uc CP 0`, `UC_MODE_LINUX` = Ctrl+Shift+U hex Enter). That works under
+  *any* host layout but needs an input method that accepts the chord:
+  GNOME/IBus yes out of the box; **KDE Plasma (Wayland) without an
+  IBus/Fcitx5 daemon types nothing at all** — that is what killed the
+  whole sym layer on the December firmware. The module stays pinned in
+  `config/west.yml` and `behaviors/unicode.dtsi` stays includable; to
+  revisit, restore the bindings from 22eb9bd **and** install an IME
+  (e.g. `sudo pacman -S fcitx5 fcitx5-unicode`, autostart `fcitx5`, and
+  on KDE Plasma ≥6.2 pick it as the system input method).
+* **Quick self-test:** open any text field, hold T7, press the @ key
+  (former Q position). `@` → host is English, all good. A Cyrillic or
+  other unexpected glyph → the host layout is not English; A12 first.
+  Nothing at all *and* digits/letters also broken → different fault
+  (check the split connected: both halves white on the base layers).
 
 ## Pairing the second / third Bluetooth profile
 

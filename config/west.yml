@@ -40,10 +40,13 @@ manifest:
     - name: zmk-smart-rgbled-widget
       remote: fustopoke
       revision: 08cc150489b02350ba9a8ba7de60b2157122ab2a # branch: k04-led-fixes
-    # Unicode input for the sym layer (&uc): lets the symbol layer type
-    # code points (Latin punctuation like @ { } ~) regardless of which OS
-    # layout is active, WITHOUT touching the layout — so T7 no longer has
-    # to switch language to be usable. UC_MODE_LINUX (Ctrl+Shift+U).
+    # Unicode input behaviors (currently DORMANT): the sym layer used to
+    # type code points via &uc (UC_MODE_LINUX = Ctrl+Shift+U) so symbols
+    # worked under any host layout, but that requires an IME the KDE/
+    # Wayland host does not run — every sym key came out dead, so the
+    # layer reverted to EN-context scancodes (see CROSS_OS.md → Symbol
+    # layer). Keep the pin: re-enabling &uc on an IME-equipped host is a
+    # keymap-only change.
     - name: zmk-unicode
       remote: urob
       revision: v0.3

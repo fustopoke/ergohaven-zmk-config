@@ -11,9 +11,11 @@
  *   1 ru      — base, Russian (OS layout: Russian; letters ride the OS
  *               translit automatically, symbol keys use RU_* aliases)
  *   2 nav     — navigation/numbers, shared between languages
- *   3 sym     — ONE EN-context-free symbol layer, momentary from BOTH
- *               bases via T7; every key is a &uc code point typed via
- *               UC_MODE_LINUX, so symbols work whatever layout is active
+ *   3 sym     — ONE symbol layer, momentary from BOTH bases via T7; every
+ *               key is a plain EN-context scancode and the layer touches
+ *               no host state — symbols land while the host layout is
+ *               English (the &uc/Unicode variant needed an IME the KDE
+ *               host does not run; see CROSS_OS.md → Symbol layer)
  *   4 adj     — adjust (BT profiles, media, outputs, language keys)
  *   5 pointing — extra mouse buttons under the fingers while held
  *
@@ -39,11 +41,14 @@
  *
  * Symbols that don't exist in the Russian layout ({ } & $ ~ @ ^) are typed
  * from the single sym layer: T7 momentaries it from either base. Every
- * symbol key is a Unicode code point (&uc CP 0, UC_MODE_LINUX / IBus), so
- * it lands correctly whatever layout the host is in and WITHOUT any layout
- * switch — and holding T7 no longer kills the layer (the old C1/C12
+ * symbol is a plain scancode (LS(...) for the shifted glyphs) and the
+ * layer never switches anything, so holding T7 is stable (the old C1/C12
  * switches used &to, which clears a held momentary; that mechanism is
- * gone). The host needs IBus/the GTK input method (CROSS_OS.md → Unicode).
+ * gone). Scancodes type right while the HOST layout is English — from a
+ * Russian host they yield the RU glyphs on those keys, so switch with A12
+ * first. (The &uc code-point variant typed correctly under any layout but
+ * needs an IME accepting Ctrl+Shift+U — absent on this KDE/Wayland host,
+ * which is why the layer was reverted; CROSS_OS.md → Symbol layer.)
  *
  * Note: caps_word on the nav layer works for English; ZMK's Caps Word
  * can't capitalize Russian Б (it lives on the DOT key) — an RuEn-specific
@@ -58,18 +63,12 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/pointing.h>
-#include <behaviors/unicode.dtsi>
 
-/* The sym layer types code points via &uc so that English-only symbols
- * (@ { } ~ …) come out right whatever OS layout is active, WITHOUT the
- * firmware switching the layout (see CROSS_OS.md → Unicode input).
- * UC_MODE_LINUX = Ctrl+Shift+U, hex, Space (IBus / GTK). Change to
- * UC_MODE_WIN_COMPOSE / UC_MODE_MACOS for those hosts, or add
- * UC_SET_* keys to a layer to switch on the fly. Requires the host IME
- * to be running (see docs). */
-&uc {
-    default-mode = <UC_MODE_LINUX>;
-};
+/* No behaviors/unicode.dtsi here anymore: the sym layer types plain EN
+ * scancodes. The &uc code-point scheme (urob/zmk-unicode stays pinned in
+ * west.yml) requires a host IME for Ctrl+Shift+U — the KDE/Wayland host
+ * has none, so every sym-layer key came out dead. To revisit, see
+ * CROSS_OS.md → Symbol layer. */
 
 / {
     /* Status-LED battery indication (Adjust layer). Defined inline so the
@@ -273,21 +272,23 @@
 
         sym {
             bindings = <
-&trans   &uc 0x40 0  &uc 0x3C 0  &uc 0x3D 0  &uc 0x3E 0  &uc 0x60 0           &uc 0x5E 0  &uc 0x22 0  &uc 0x5F 0  &uc 0x27 0  &trans   &trans
-&trans   &uc 0x5C 0  &uc 0x28 0  &uc 0x2D 0  &uc 0x29 0  &uc 0x2B 0           &uc 0x25 0  &uc 0x5B 0  &uc 0x3B 0  &uc 0x5D 0  &uc 0x21 0 &trans
-&none    &uc 0x23 0  &uc 0x2A 0  &uc 0x3A 0  &uc 0x2F 0  &none   &trans &trans &none       &uc 0x7C 0  &uc 0x7E 0  &uc 0x26 0  &uc 0x24 0 &none
+&trans   &kp LS(N2)     &kp LS(COMMA)  &kp EQUAL    &kp LS(DOT)   &kp GRAVE        &kp LS(N6)     &kp LS(SQT)    &kp LS(MINUS) &kp SQT   &trans   &trans
+&trans   &kp BSLH       &kp LS(N9)     &kp MINUS    &kp LS(N0)    &kp LS(EQUAL)    &kp LS(N5)     &kp LBKT       &kp SEMI      &kp RBKT  &kp LS(N1) &trans
+&none    &kp LS(N3)     &kp LS(N8)     &kp LS(SEMI) &kp FSLH      &none   &trans &trans &none       &kp LS(BSLH)   &kp LS(GRAVE) &kp LS(N7)  &kp LS(N4) &none
 &trans   &trans    &trans      &mo 4      &trans                              &trans     &trans    &trans     &trans    &trans
             >;
 
             /* ONE symbol layout for BOTH bases (3/4 merged by user
-             * request). Every symbol is a Unicode code point (&uc CP 0)
-             * typed via UC_MODE_LINUX, so it comes out correct no matter
-             * which OS layout is active and WITHOUT any layout switch —
-             * this is why the old T7+C1/C12 switches (which also cleared
-             * the held momentary layer via &to) are gone. Hold T7, type
-             * symbols, release. Language switching lives on A12 and the
-             * spacebar morph only. The shift positions are &none so a
-             * stray thumb on shift cannot disrupt the layer. */
+             * request). Every symbol is a plain EN-context scancode
+             * (LS(...) = Shift-paired glyph), typed WITHOUT touching the
+             * host — the layer never runs &to, so holding T7 stays
+             * stable (the old T7+C1/C12 switches cleared it). Symbols
+             * come out right while the host layout is English; from a
+             * Russian host they yield the RU glyphs on those keys, so
+             * switch with A12 first. The &uc code-point variant needs an
+             * IME (Ctrl+Shift+U) the KDE/Wayland host does not run. The
+             * shift positions are &none so a stray thumb on shift cannot
+             * disrupt the layer. */
 
             display-name = "Symbols";
         };

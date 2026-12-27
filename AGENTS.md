@@ -70,13 +70,18 @@ devicetree (`boards/shields/k04_mini/`) edits plus `build.yaml`.
    layer entry/exit — that is the drift bug the user hit repeatedly; only
    explicit key presses may flip the layout. Update the keymap header in
    the same commit as any change.
-2. **The sym layer types Unicode, never switches layout.** English-only
-   symbols are `&uc CP 0` (urob/zmk-unicode, UC_MODE_LINUX) so they come
-   out under any host layout with no switch. CRITICAL ZMK gotcha that this
-   avoids: **`&to` clears all momentary layers**, so a language switch (via
-   `&layer_*` → `&to`) bound on the held T7 symbol layer kills the layer
-   under the user's finger. Never bind `&to`/`&layer_*`/anything that runs
-   `&to` on a momentary layer's own keys.
+2. **The sym layer types plain EN-context scancodes, never switches
+   layout.** English-only symbols are `&kp X` / `&kp LS(X)` so the layer
+   touches no host state: correct while the host layout is English, and
+   from a Russian host the user flips with A12 first (accepted trade-off).
+   The `&uc` Unicode variant (urob/zmk-unicode, `UC_MODE_LINUX`, still
+   pinned in west.yml) is OFF: it needs a host IME for Ctrl+Shift+U and
+   the KDE/Wayland host runs none — every sym key came out dead (the
+   December regression). Do NOT re-enable `&uc` bindings without an IME
+   installed on the target host. CRITICAL ZMK gotcha to keep avoiding:
+   **`&to` clears all momentary layers**, so a language switch (via
+   `&layer_*` → `&to`) must never be bound on the held T7 symbol layer's
+   own keys.
 3. Host layout shortcuts must survive the RU letter remap — use digits or
    the layout-independent `Super+Space` (current). No per-symbol layout
    waits remain: the sym layer no longer touches the host.

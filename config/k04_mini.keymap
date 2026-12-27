@@ -49,7 +49,8 @@
  *
  * Symbols that don't exist in the Russian layout ({ } & $ ~ @ ^) are typed
  * from the single sym layer: T7 momentaries it from either base. Every
- * symbol is a plain scancode (LS(...) for the shifted glyphs) and the
+ * symbol is a named scancode (&kp AT / LESS_THAN / DQT … — they carry the
+ * Shift pair internally, the same LS(N2) encoding, just readable) and the
  * layer never switches anything, so holding T7 is stable (the old C1/C12
  * switches used &to, which clears a held momentary; that mechanism is
  * gone). Scancodes type right while the HOST layout is English — from a
@@ -326,15 +327,17 @@
 
         sym {
             bindings = <
-&trans   &kp LS(N2)     &kp LS(COMMA)  &kp EQUAL    &kp LS(DOT)   &kp GRAVE        &kp LS(N6)     &kp LS(SQT)    &kp LS(MINUS) &kp SQT   &trans   &trans
-&trans   &kp BSLH       &kp LS(N9)     &kp MINUS    &kp LS(N0)    &kp LS(EQUAL)    &kp LS(N5)     &kp LBKT       &kp SEMI      &kp RBKT  &kp LS(N1) &trans
-&none    &kp LS(N3)     &kp LS(N8)     &kp LS(SEMI) &kp FSLH      &none   &trans &trans &none       &kp LS(BSLH)   &kp LS(GRAVE) &kp LS(N7)  &kp LS(N4) &none
+&trans   &kp AT         &kp LESS_THAN &kp EQUAL   &kp GT        &kp GRAVE       &kp CARET    &kp DQT      &kp UNDER     &kp SQT   &trans   &trans
+&trans   &kp BSLH       &kp LPAR      &kp MINUS   &kp RPAR      &kp PLUS        &kp PERCENT  &kp LBKT     &kp SEMI      &kp RBKT  &kp EXCL &trans
+&none    &kp HASH       &kp ASTRK     &kp COLON   &kp FSLH      &none   &trans &trans &none       &kp PIPE     &kp TILDE   &kp AMPS  &kp DOLLAR &none
 &trans   &trans    &trans      &mo 4      &trans                              &trans     &trans    &trans     &trans    &trans
             >;
 
             /* ONE symbol layout for BOTH bases (3/4 merged by user
              * request). Every symbol is a plain EN-context scancode
-             * (LS(...) = Shift-paired glyph), typed WITHOUT touching the
+             * (named codes AT/LPAR/DQT — each is the Shift-pair of its
+             * base key encoded once, so Studio shows symbols, not "2+Shift"),
+             * typed WITHOUT touching the
              * host — the layer never runs &to, so holding T7 stays
              * stable (the old T7+C1/C12 switches cleared it). Symbols
              * come out right while the host layout is English; from a

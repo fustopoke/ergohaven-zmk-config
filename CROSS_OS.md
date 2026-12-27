@@ -159,7 +159,8 @@ On macOS that means Ctrl+Shift+1/2 and `LS(LC(N1))/LS(LC(N2))` inside the
 
 The single **sym** layer (index 3) is entered by holding **T7** from either
 base and does NOT touch the OS layout. Every symbol is a plain scancode
-(`&kp`, with `LS(...)` for the Shift-paired glyph), so the layer types
+(named codes `&kp AT`/`&kp LPAR`/`&kp DQT` — each bakes in the Shift pair
+of its base key), so the layer types
 exactly what the English/US layout maps those keys to: `@ < = > \`` ^ " _ '
 `\ ( - ) + % [ ; ] ! # * : / | ~ & $`. They come out right **while the
 host layout is English** — which is the state parity puts you in anyway:

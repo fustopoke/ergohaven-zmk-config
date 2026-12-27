@@ -71,7 +71,8 @@ devicetree (`boards/shields/k04_mini/`) edits plus `build.yaml`.
    explicit key presses may flip the layout. Update the keymap header in
    the same commit as any change.
 2. **The sym layer types plain EN-context scancodes, never switches
-   layout.** English-only symbols are `&kp X` / `&kp LS(X)` so the layer
+   layout.** English-only symbols are named codes (`&kp AT`, `&kp LPAR`,
+   `&kp DQT` — each bakes in its Shift pair) so the layer
    touches no host state: correct while the host layout is English, and
    from a Russian host the user flips with A12 first (accepted trade-off).
    The `&uc` Unicode variant (urob/zmk-unicode, `UC_MODE_LINUX`, still
